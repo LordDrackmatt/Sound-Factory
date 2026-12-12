@@ -78,9 +78,9 @@ export const MiniKeyboard: React.FC<MiniKeyboardProps> = ({ patch, onPlayNote })
         </span>
       </div>
 
-      <div className="relative h-28 w-full select-none">
+      <div className="relative h-24 sm:h-28 w-full select-none touch-manipulation">
         {/* White Keys */}
-        <div className="grid grid-cols-14 gap-1 h-full">
+        <div className="grid grid-cols-14 gap-0.5 sm:gap-1 h-full">
           {WHITE_NOTES.map((midi) => {
             const isPressed = activeNote === midi;
             return (
@@ -88,8 +88,11 @@ export const MiniKeyboard: React.FC<MiniKeyboardProps> = ({ patch, onPlayNote })
                 key={midi}
                 type="button"
                 disabled={!patch}
-                onMouseDown={() => trigger(midi)}
-                className={`relative flex flex-col justify-end items-center pb-2 rounded-b border text-[10px] font-mono transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  trigger(midi);
+                }}
+                className={`relative flex flex-col justify-end items-center pb-1.5 sm:pb-2 rounded-b border text-[8px] sm:text-[10px] font-mono transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                   isPressed
                     ? "bg-amber-400 border-amber-300 text-[#0D0F12] font-semibold"
                     : "bg-[#EAECEF] hover:bg-white border-neutral-400 text-neutral-700"
@@ -111,13 +114,14 @@ export const MiniKeyboard: React.FC<MiniKeyboardProps> = ({ patch, onPlayNote })
               key={note}
               type="button"
               disabled={!patch}
-              onMouseDown={(e) => {
+              onPointerDown={(e) => {
+                e.preventDefault();
                 e.stopPropagation();
                 trigger(note);
               }}
               aria-label={midiNoteToName(note)}
               style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
-              className={`absolute top-0 h-[60%] rounded-b border border-black/80 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed z-10 ${
+              className={`absolute top-0 h-[58%] sm:h-[60%] rounded-b border border-black/80 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed z-10 ${
                 isPressed ? "bg-amber-500" : "bg-[#1A1D24] hover:bg-[#262B35]"
               }`}
             />

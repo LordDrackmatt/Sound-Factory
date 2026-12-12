@@ -93,7 +93,7 @@ export const SoundFontStudio: React.FC<SoundFontStudioProps> = ({
   };
 
   return (
-    <section id="banco-soundfont" className="border border-white/[0.08] bg-[#15181E] rounded-lg p-6 space-y-5">
+    <section id="banco-soundfont" className="border border-white/[0.08] bg-[#15181E] rounded-lg p-3.5 sm:p-6 space-y-5">
       {/* Hidden SoundFont Import Input */}
       <input
         ref={importInputRef}
@@ -264,10 +264,10 @@ export const SoundFontStudio: React.FC<SoundFontStudioProps> = ({
         }}
       />
 
-      {/* Scrollable SoundFont Bank Table */}
-      <div className="overflow-x-auto max-h-[340px] overflow-y-auto border border-white/[0.08] rounded-md bg-[#101318]">
+      {/* Scrollable SoundFont Bank List / Table */}
+      <div className="max-h-[360px] overflow-y-auto border border-white/[0.08] rounded-md bg-[#101318]">
         {patches.length === 0 ? (
-          <div className="px-6 py-10 text-center">
+          <div className="px-4 sm:px-6 py-10 text-center">
             <p className="text-sm text-neutral-300 font-medium">
               Tu banco SoundFont está vacío
             </p>
@@ -277,7 +277,95 @@ export const SoundFontStudio: React.FC<SoundFontStudioProps> = ({
             </p>
           </div>
         ) : (
-          <table className="w-full text-left border-collapse">
+          <>
+            {/* Mobile & Landscape Card View (no hidden horizontal buttons) */}
+            <div className="md:hidden divide-y divide-white/[0.06]">
+              {patches.map((patch) => {
+                const isSelected = selectedPatch?.id === patch.id;
+                const isEditing = editingSoundFontId === patch.id;
+                const isCustom = patch.isCustom === true || !patch.id.startsWith("sf_preset_");
+                const loKey = Math.min(...patch.zones.map((z) => z.loKey));
+                const hiKey = Math.max(...patch.zones.map((z) => z.hiKey));
+                return (
+                  <div
+                    key={patch.id}
+                    onClick={() => onSelectPatch(patch.id)}
+                    className={`p-3 space-y-2.5 transition-colors cursor-pointer ${
+                      isSelected ? "bg-amber-500/10" : "hover:bg-white/[0.03]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 min-w-0" onClick={(e) => e.stopPropagation()}>
+                      <input
+                        type="text"
+                        value={patch.name}
+                        maxLength={40}
+                        onChange={(e) => onRenamePatch(patch.id, e.target.value)}
+                        onBlur={(e) => {
+                          if (!e.target.value.trim()) {
+                            onRenamePatch(patch.id, "Sonido_Sin_Nombre");
+                          }
+                        }}
+                        aria-label="Nombre del preset"
+                        className="flex-1 min-w-0 bg-[#0D0F12]/80 text-white text-xs font-medium border border-white/[0.12] focus:border-amber-500 focus:outline-none rounded px-2.5 py-1.5"
+                      />
+                      {isCustom && (
+                        <span className="text-[11px] text-amber-400/90 whitespace-nowrap shrink-0">
+                          ★ Tuyo
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-neutral-400 tabular-nums">
+                      <span>
+                        {String(patch.bank).padStart(3, "0")}:{String(patch.program).padStart(3, "0")} ·{" "}
+                        {midiNoteToName(loKey)}–{midiNoteToName(hiKey)} · {patch.zones.length} z ·{" "}
+                        {Math.round(patch.filterCutoffHz)} Hz
+                      </span>
+
+                      <div className="flex flex-wrap items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                        <button
+                          type="button"
+                          onClick={() => onLoadPatchToEditor(patch)}
+                          className={`px-2.5 py-1 text-[11px] font-sans rounded transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap ${
+                            isEditing
+                              ? "bg-emerald-500/20 text-emerald-300"
+                              : "bg-white/[0.08] text-neutral-100 hover:text-amber-300"
+                          }`}
+                        >
+                          <Pencil className="w-3 h-3" />
+                          {isEditing ? "En uso" : "Usar en pista"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onSelectPatch(patch.id);
+                            onAuditionNote(patch, 60);
+                          }}
+                          title="Probar nota C4"
+                          aria-label={`Probar ${patch.name}`}
+                          className="p-1.5 text-neutral-200 hover:text-amber-400 bg-white/[0.06] rounded transition-colors cursor-pointer"
+                        >
+                          <Play className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeletePatch(patch.id)}
+                          title="Eliminar del banco"
+                          aria-label={`Eliminar ${patch.name}`}
+                          className="px-2 py-1 text-[11px] font-sans text-neutral-300 hover:text-red-300 bg-white/[0.05] rounded transition-colors cursor-pointer flex items-center gap-1"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                          Eliminar
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Table View */}
+            <table className="hidden md:table w-full text-left border-collapse">
             <thead className="sticky top-0 bg-[#101318] z-10">
               <tr className="border-b border-white/[0.07] text-[11px] font-medium text-neutral-400">
                 <th className="py-2.5 px-4">Preset</th>
@@ -393,6 +481,7 @@ export const SoundFontStudio: React.FC<SoundFontStudioProps> = ({
               })}
             </tbody>
           </table>
+          </>
         )}
       </div>
 

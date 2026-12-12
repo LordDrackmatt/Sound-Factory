@@ -12,6 +12,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
   const {
     isInstallable,
     isInstalled,
+    isNativeApp,
     isIOS,
     insideIframe,
     needRefresh,
@@ -21,6 +22,10 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
   const [guideMode, setGuideMode] = useState<
     "iframe" | "ios" | "manual" | null
   >(null);
+
+  if (isNativeApp) {
+    return null;
+  }
 
   const handleClick = async () => {
     if (isInstallable) {

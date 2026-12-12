@@ -176,7 +176,7 @@ export const DspRack: React.FC<DspRackProps> = ({
   const dsp = patch?.dspChain;
 
   return (
-    <section id="cadena-dsp" className="border border-white/[0.08] bg-[#15181E] rounded-lg p-6">
+    <section id="cadena-dsp" className="border border-white/[0.08] bg-[#15181E] rounded-lg p-3.5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/[0.06]">
         <div>
           <h2 className="font-display text-lg font-semibold text-white">
@@ -253,10 +253,10 @@ export const DspRack: React.FC<DspRackProps> = ({
         <>
           <EqResponseVisualizer dsp={dsp} />
 
-          <div className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
             {/* Column 1: Filter & Pitch */}
-            <div className="space-y-4 md:pr-6 md:border-r md:border-white/[0.06]">
-              <div className="flex items-center justify-between">
+            <div className="space-y-4 sm:pr-5 sm:border-r sm:border-white/[0.06]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-neutral-200">Filtro y afinación</span>
                 <div className="flex items-center gap-1 bg-[#0D0F12] p-0.5 rounded border border-white/[0.08]">
                   {(["lowpass", "bandpass", "highpass"] as const).map((mode) => (
@@ -315,8 +315,8 @@ export const DspRack: React.FC<DspRackProps> = ({
             </div>
 
             {/* Column 2: Saturation & Modulation */}
-            <div className="space-y-4 md:pr-6 md:border-r md:border-white/[0.06]">
-              <div className="flex items-center justify-between">
+            <div className="space-y-4 lg:pr-5 lg:border-r lg:border-white/[0.06]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-neutral-200">Carácter y modulación</span>
                 <div className="flex items-center gap-1 bg-[#0D0F12] p-0.5 rounded border border-white/[0.08]">
                   {(["clean", "tape", "tube", "fuzz"] as const).map((sat) => (
@@ -375,8 +375,8 @@ export const DspRack: React.FC<DspRackProps> = ({
             </div>
 
             {/* Column 3: Space & Output */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
+            <div className="space-y-4 sm:col-span-2 lg:col-span-1">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-neutral-200">Espacio y salida</span>
                 <span className="text-[11px] font-mono text-neutral-400 tabular-nums">
                   Damp {Math.round(dsp.reverbDampingHz)} Hz

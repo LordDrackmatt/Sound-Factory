@@ -298,7 +298,7 @@ export const TrackWorkbench: React.FC<TrackWorkbenchProps> = ({
   return (
     <section id="estudio" className="border border-white/[0.08] bg-[#15181E] rounded-lg overflow-hidden">
       {/* Studio Header & Track Mode Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-3.5 border-b border-white/[0.07]">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 sm:px-6 py-3 border-b border-white/[0.07]">
         <div>
           <h1 className="font-display text-lg sm:text-xl font-semibold tracking-tight text-white">
             Pista y reproducción
@@ -410,9 +410,9 @@ export const TrackWorkbench: React.FC<TrackWorkbenchProps> = ({
           }`}
         >
           {/* Unboxed Metadata Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-2.5 border-b border-white/[0.06] text-xs">
-            <div className="flex flex-wrap items-center gap-2.5 min-w-0">
-              <span className="font-semibold text-white truncate max-w-[280px]">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 sm:px-6 py-2 border-b border-white/[0.06] text-xs">
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
+              <span className="font-semibold text-white truncate max-w-[170px] sm:max-w-[280px]">
                 {track.fileName}
               </span>
               <span className="text-neutral-600" aria-hidden="true">·</span>
@@ -438,7 +438,7 @@ export const TrackWorkbench: React.FC<TrackWorkbenchProps> = ({
           </div>
 
           {/* Waveform / Piano-roll Canvas */}
-          <div className="relative h-32 w-full">
+          <div className="relative h-24 sm:h-32 w-full">
             <canvas
               ref={canvasRef}
               onClick={handleCanvasClick}
@@ -447,7 +447,7 @@ export const TrackWorkbench: React.FC<TrackWorkbenchProps> = ({
           </div>
 
           {/* Integrated Transport & A/B Comparison Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-3 border-t border-white/[0.06] bg-[#13161C]">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 sm:px-6 py-2.5 sm:py-3 border-t border-white/[0.06] bg-[#13161C]">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -514,7 +514,7 @@ export const TrackWorkbench: React.FC<TrackWorkbenchProps> = ({
       )}
 
       {/* Calm 3-Tab Studio Bar */}
-      <div className="flex flex-wrap items-center gap-1 px-4 sm:px-6 pt-2.5 bg-[#0D0F12]/70 border-b border-white/[0.08]">
+      <div className="flex flex-wrap items-center gap-1 px-3 sm:px-6 pt-2 bg-[#0D0F12]/70 border-b border-white/[0.08]">
         {(
           [
             { id: "design", label: "1. Diseño de sonido" },
@@ -528,7 +528,7 @@ export const TrackWorkbench: React.FC<TrackWorkbenchProps> = ({
               key={tab.id}
               type="button"
               onClick={() => onSelectTab(tab.id)}
-              className={`px-4 py-2.5 text-xs font-semibold rounded-t-md border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`px-2.5 sm:px-4 py-2 text-[11px] sm:text-xs font-semibold rounded-t-md border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 isActive
                   ? "border-amber-500 bg-[#15181E] text-white"
                   : "border-transparent text-neutral-400 hover:text-white hover:bg-white/[0.03]"
@@ -544,7 +544,7 @@ export const TrackWorkbench: React.FC<TrackWorkbenchProps> = ({
       {activeTab === "design" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
           {/* Left Column: Sound Creation & Reference */}
-          <div className="lg:col-span-6 p-6 lg:border-r border-b lg:border-b-0 border-white/[0.07] flex flex-col justify-between gap-5">
+          <div className="lg:col-span-6 min-w-0 p-3.5 sm:p-6 lg:border-r border-b lg:border-b-0 border-white/[0.07] flex flex-col justify-between gap-5">
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-sm font-semibold text-white">
@@ -641,12 +641,12 @@ export const TrackWorkbench: React.FC<TrackWorkbenchProps> = ({
                 <label htmlFor="quick-preset-select" className="text-xs font-medium text-neutral-400 whitespace-nowrap">
                   O cargar del SoundFont:
                 </label>
-                <div className="flex flex-1 items-center gap-2">
+                <div className="flex flex-1 items-center gap-2 min-w-0">
                   <select
                     id="quick-preset-select"
                     value={quickPatchId}
                     onChange={(e) => setQuickPatchId(e.target.value)}
-                    className="flex-1 min-w-0 rounded-md border border-white/12 bg-[#101318] px-3 py-1.5 text-xs text-white focus:border-amber-500 focus:outline-none"
+                    className="flex-1 min-w-0 w-full rounded-md border border-white/12 bg-[#101318] px-3 py-1.5 text-xs text-white focus:border-amber-500 focus:outline-none"
                   >
                     {savedPatches.map((sp) => {
                       const isCustom = sp.isCustom === true || !sp.id.startsWith("sf_preset_");
@@ -674,7 +674,7 @@ export const TrackWorkbench: React.FC<TrackWorkbenchProps> = ({
           </div>
 
           {/* Right Column: Active Timbre Visual Profile & AI Editing */}
-          <div className="lg:col-span-6 p-6 flex flex-col justify-between gap-5 bg-[#13161C]/60">
+          <div className="lg:col-span-6 min-w-0 p-3.5 sm:p-6 flex flex-col justify-between gap-5 bg-[#13161C]/60">
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-sm font-semibold text-white">
@@ -706,7 +706,7 @@ export const TrackWorkbench: React.FC<TrackWorkbenchProps> = ({
                 <>
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2.5 text-xs text-neutral-400">
-                      <div className="inline-flex items-center gap-1.5 rounded border border-white/15 bg-[#101318] px-2.5 py-1 focus-within:border-amber-500">
+                      <div className="inline-flex items-center gap-1.5 rounded border border-white/15 bg-[#101318] px-2.5 py-1 focus-within:border-amber-500 max-w-full min-w-0">
                         <Pencil className="w-3 h-3 text-amber-400 shrink-0" />
                         <input
                           type="text"
@@ -715,7 +715,7 @@ export const TrackWorkbench: React.FC<TrackWorkbenchProps> = ({
                           onChange={(e) => onRenameActivePatch(e.target.value)}
                           aria-label="Nombre del sonido activo"
                           placeholder="Nombre del sonido"
-                          className="bg-transparent font-semibold text-amber-300 text-sm focus:outline-none focus:placeholder:text-transparent w-44 sm:w-52"
+                          className="bg-transparent font-semibold text-amber-300 text-sm focus:outline-none focus:placeholder:text-transparent w-36 sm:w-52 min-w-0"
                         />
                       </div>
                       <span>{activePatch.category}</span>
