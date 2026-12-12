@@ -2336,7 +2336,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0D0F12] text-[#F3F4F6] flex flex-col">
+    <div className="min-h-[100dvh] bg-[#0D0F12] text-[#F3F4F6] flex flex-col">
       <TopBar
         activeTab={activeTab}
         bankCount={patches.length}
@@ -2346,9 +2346,9 @@ export default function App() {
         onDownloadProjectZip={handleDownloadProjectZip}
       />
 
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-6 py-6 space-y-5">
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-2.5 sm:px-5 lg:px-6 py-3 sm:py-5 space-y-4">
         {statusNotice && (
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-200">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3.5 sm:px-4 py-2.5 text-xs text-emerald-200">
             <div className="flex flex-wrap items-center gap-3">
               <span>{statusNotice}</span>
               {pendingShareFile && (
@@ -2527,8 +2527,8 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-white/[0.06] py-5 px-6 text-xs text-neutral-500">
-        <div className="mx-auto max-w-[1440px] flex flex-wrap items-center justify-between gap-4">
+      <footer className="border-t border-white/[0.06] py-4 px-4 sm:px-6 pb-[max(1rem,env(safe-area-inset-bottom))] text-xs text-neutral-500">
+        <div className="mx-auto max-w-[1440px] flex flex-wrap items-center justify-between gap-3">
           <span>Sound Factory · Transformación de audio WAV, MIDI y bancos SoundFont SF2/SFZ</span>
           <span>Estudio de diseño sonoro</span>
         </div>
