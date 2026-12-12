@@ -1,0 +1,6 @@
+{
+  "name": "TimbreForge Studio",
+  "description": "Transforma pistas WAV y MIDI con IA mediante lenguaje natural y exporta instrumentos SoundFont en formato SF2 y SFZ.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,11 @@
+{
+  "appId": "com.soundfactory.studio",
+  "appName": "Sound Factory",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}
