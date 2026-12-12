@@ -55,9 +55,15 @@ if (fs.existsSync(gradlePath)) {
   gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${versionCode}`);
   gradle = gradle.replace(/versionName\s+"[^"]+"/, `versionName "${versionName}"`);
 
-  if (!gradle.includes("signingConfigs")) {
-    const signingBlock = `
-    signingConfigs {
+  if (!gradle.includes("signingConfig signingConfigs.release")) {
+    gradle = gradle.replace(
+      /(buildTypes\s*\{\s*release\s*\{)/,
+      `$1\n            if (System.getenv("ANDROID_KEYSTORE_PATH")) {\n                signingConfig signingConfigs.release\n            }`
+    );
+  }
+
+  if (!/signingConfigs\s*\{/.test(gradle)) {
+    const signingBlock = `    signingConfigs {
         release {
             def ksPath = System.getenv("ANDROID_KEYSTORE_PATH")
             if (ksPath != null && new File(ksPath).exists()) {
@@ -71,11 +77,6 @@ if (fs.existsSync(gradlePath)) {
 `;
     gradle = gradle.replace("    buildTypes {", `${signingBlock}\n    buildTypes {`);
   }
-
-  gradle = gradle.replace(
-    /release\s*\{([\s\S]*?)minifyEnabled/,
-    `release {\n            if (System.getenv("ANDROID_KEYSTORE_PATH")) {\n                signingConfig signingConfigs.release\n            }\n            minifyEnabled`
-  );
   fs.writeFileSync(gradlePath, gradle);
 }
 
