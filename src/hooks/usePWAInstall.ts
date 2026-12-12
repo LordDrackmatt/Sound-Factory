@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { registerSW } from "virtual:pwa-register";
+import { isNativeCapacitorApp } from "../utils/apiUrl";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -9,7 +10,8 @@ interface BeforeInstallPromptEvent extends Event {
 export function usePWAInstall() {
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
-  const [isInstalled, setIsInstalled] = useState(false);
+  const [isNativeApp, setIsNativeApp] = useState(() => isNativeCapacitorApp());
+  const [isInstalled, setIsInstalled] = useState(() => isNativeCapacitorApp());
   const [isIOS, setIsIOS] = useState(false);
   const [insideIframe, setInsideIframe] = useState(false);
   const [needRefresh, setNeedRefresh] = useState(false);
@@ -18,11 +20,20 @@ export function usePWAInstall() {
   );
 
   useEffect(() => {
+    const native = isNativeCapacitorApp();
+    setIsNativeApp(native);
+
     const isStandalone =
+      native ||
       window.matchMedia("(display-mode: standalone)").matches ||
+      window.matchMedia("(display-mode: fullscreen)").matches ||
       (window.navigator as unknown as { standalone?: boolean }).standalone ===
         true;
     setIsInstalled(isStandalone);
+
+    if (native) {
+      return;
+    }
 
     try {
       setInsideIframe(window.self !== window.top);
@@ -113,11 +124,12 @@ export function usePWAInstall() {
   };
 
   return {
-    isInstallable: !!deferredPrompt,
+    isInstallable: !!deferredPrompt && !isInstalled && !isNativeApp,
     isInstalled,
+    isNativeApp,
     isIOS,
     insideIframe,
-    needRefresh,
+    needRefresh: needRefresh && !isNativeApp,
     install,
     applyUpdate,
   };
