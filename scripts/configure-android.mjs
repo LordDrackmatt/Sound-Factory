@@ -34,7 +34,7 @@ if (fs.existsSync(stringsPath)) {
   fs.writeFileSync(stringsPath, stringsXml);
 }
 
-// 2. Ensure audio/network permissions in AndroidManifest.xml
+// 2. Ensure audio/network permissions, fullSensor rotation, and keyboard resize in AndroidManifest.xml
 const manifestPath = path.join(appDir, "src", "main", "AndroidManifest.xml");
 if (fs.existsSync(manifestPath)) {
   let manifest = fs.readFileSync(manifestPath, "utf8");
@@ -44,7 +44,98 @@ if (fs.existsSync(manifestPath)) {
       '    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n\n    <application'
     );
   }
+  if (!manifest.includes("android:screenOrientation=")) {
+    manifest = manifest.replace(
+      'android:name=".MainActivity"',
+      'android:name=".MainActivity"\n            android:screenOrientation="fullSensor"\n            android:windowSoftInputMode="adjustResize"'
+    );
+  }
   fs.writeFileSync(manifestPath, manifest);
+}
+
+// 2b. Enable fullscreen + display cutout shortEdges for Android 9+ (API 28+)
+const valuesV28Dir = path.join(resDir, "values-v28");
+fs.mkdirSync(valuesV28Dir, { recursive: true });
+fs.writeFileSync(
+  path.join(valuesV28Dir, "styles.xml"),
+  `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:background">@null</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="android:background">@drawable/splash</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+</resources>
+`
+);
+
+// 2c. Enable immersive fullscreen in MainActivity (portrait + landscape)
+function findMainActivity(dir) {
+  if (!fs.existsSync(dir)) return null;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      const found = findMainActivity(full);
+      if (found) return found;
+    } else if (entry.name === "MainActivity.java") {
+      return full;
+    }
+  }
+  return null;
+}
+
+const mainActivityPath = findMainActivity(path.join(appDir, "src", "main", "java"));
+if (mainActivityPath) {
+  const existing = fs.readFileSync(mainActivityPath, "utf8");
+  const pkgMatch = existing.match(/package\s+([^;]+);/);
+  const pkgName = pkgMatch ? pkgMatch[1] : "com.soundfactory.studio";
+  fs.writeFileSync(
+    mainActivityPath,
+    `package ${pkgName};
+
+import android.os.Bundle;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        applyFullscreenMode();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            applyFullscreenMode();
+        }
+    }
+
+    private void applyFullscreenMode() {
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        WindowInsetsControllerCompat controller =
+            WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        if (controller != null) {
+            controller.hide(WindowInsetsCompat.Type.systemBars());
+            controller.setSystemBarsBehavior(
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            );
+        }
+    }
+}
+`
+  );
 }
 
 // 3. Configure android/app/build.gradle: fixed applicationId, monotonic versionCode, and release signing
