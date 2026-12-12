@@ -1,0 +1,12 @@
+node_modules/
+build/
+dist/
+coverage/
+android/
+*.jks
+*.keystore
+SoundFactory-*.apk
+.DS_Store
+*.log
+.env*
+!.env.example
