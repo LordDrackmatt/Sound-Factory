@@ -1,1 +1,112 @@
+name: Crear APK Android (Sound Factory)
 
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar dependencias y compilar web
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || 'https://ais-pre-ydv22a4quuq5xf5b5hsqil-709581071317.europe-west3.run.app' }}
+        run: |
+          npm install
+          npm run build
+
+      - name: Preparar proyecto Android Capacitor
+        run: |
+          npm install --no-save @capacitor/core@^6.1.2 @capacitor/cli@^6.1.2 @capacitor/android@^6.1.2 @capacitor/filesystem@^6.0.1 @capacitor/share@^6.0.2
+          npx cap add android
+          npx cap sync android
+
+      - name: Preparar firma persistente para actualizaciones sin desinstalar
+        id: signing
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS_SECRET: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS_SECRET: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > android/release-keystore.jks
+            echo "ANDROID_KEYSTORE_PATH=$(pwd)/android/release-keystore.jks" >> $GITHUB_ENV
+            echo "ANDROID_KEYSTORE_PASSWORD=$KEYSTORE_PASS" >> $GITHUB_ENV
+            echo "ANDROID_KEY_ALIAS=${KEY_ALIAS_SECRET:-soundfactory}" >> $GITHUB_ENV
+            echo "ANDROID_KEY_PASSWORD=${KEY_PASS_SECRET:-$KEYSTORE_PASS}" >> $GITHUB_ENV
+            echo "generated=false" >> $GITHUB_OUTPUT
+          else
+            PASS="SoundFactory_$(date +%s)"
+            keytool -genkey -v -keystore android/release-keystore.jks \
+              -alias soundfactory -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$PASS" -keypass "$PASS" \
+              -dname "CN=Sound Factory, OU=Audio, O=SoundFactory, L=Madrid, C=ES"
+            base64 -w 0 android/release-keystore.jks > android/KEYSTORE_BASE64.txt
+            echo "$PASS" > android/KEYSTORE_PASSWORD.txt
+            echo "ANDROID_KEYSTORE_PATH=$(pwd)/android/release-keystore.jks" >> $GITHUB_ENV
+            echo "ANDROID_KEYSTORE_PASSWORD=$PASS" >> $GITHUB_ENV
+            echo "ANDROID_KEY_ALIAS=soundfactory" >> $GITHUB_ENV
+            echo "ANDROID_KEY_PASSWORD=$PASS" >> $GITHUB_ENV
+            echo "generated=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Aplicar icono, nombre Sound Factory y versionCode
+        env:
+          ANDROID_VERSION_CODE: ${{ github.run_number }}
+          ANDROID_VERSION_NAME: 1.0.${{ github.run_number }}
+        run: |
+          command -v convert >/dev/null 2>&1 || (sudo apt-get update && sudo apt-get install -y imagemagick)
+          node scripts/configure-android.mjs
+
+      - name: Compilar APK firmada
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../SoundFactory-v1.0.${{ github.run_number }}.apk
+
+      - name: Subir APK descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: SoundFactory-APK-v1.0.${{ github.run_number }}
+          path: SoundFactory-v1.0.${{ github.run_number }}.apk
+
+      - name: Guardar copia de clave de firma (solo si es el primer build)
+        if: steps.signing.outputs.generated == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: IMPORTANTE-Guardar-en-Secrets-para-actualizar-sin-desinstalar
+          path: |
+            android/KEYSTORE_BASE64.txt
+            android/KEYSTORE_PASSWORD.txt
+
+      - name: Publicar Release en GitHub
+        uses: softprops/action-gh-release@v2
+        continue-on-error: true
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Sound Factory v1.0.${{ github.run_number }}
+          files: SoundFactory-v1.0.${{ github.run_number }}.apk
